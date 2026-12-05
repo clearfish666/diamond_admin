@@ -12,13 +12,13 @@
     <input ref="file" type="file" accept=".xlsx" hidden @change="preview">
     <el-dialog title="导入报价" :visible.sync="visible" width="85%" :close-on-click-modal="false">
       <p>新增 {{ result.created || 0 }} 个规格，修改 {{ result.updated - (result.created || 0) }} 个，{{ result.unchanged }} 个未变化。</p>
-      <el-alert v-if="sheets['规格库存明细']" title="库存为可售粒数：填写后替换当前库存，留空保留，填0清零。新增规格会开放配货，未填库存默认为0。分类填写培育白钻或培育彩钻，形状、颜色使用后台名称；净度填写VVS-VS或SI。" type="info" :closable="false" />
+      <el-alert v-if="sheets['规格库存明细']" title="库存为可售粒数：填写后替换当前库存，留空保留，填0清零。新增规格会开放配货，未填库存默认为0。尺寸支持1.5或1.5×3.5，顺序颠倒视为同尺寸。分类填写培育白钻或培育彩钻，形状、颜色使用后台名称；净度填写VVS-VS或SI。" type="info" :closable="false" />
       <el-alert v-else title="区间报价仅修改已有价格。新增规格、修改库存请使用规格库存明细。异形报价用于白钻现有净度档位，已标记CVD的规格不参与区间改价。" type="info" :closable="false" />
       <el-table :data="result.changes" height="340" border>
         <el-table-column prop="sku_no" label="规格编号" />
         <el-table-column prop="shape" label="形状" />
         <el-table-column prop="color" label="颜色" />
-        <el-table-column prop="size_mm" label="尺寸 mm" />
+        <el-table-column prop="size_label" label="尺寸 mm" />
         <el-table-column prop="clarity" label="净度" />
         <el-table-column prop="old_price" label="原价 元/ct" />
         <el-table-column prop="new_price" label="新价 元/ct" />

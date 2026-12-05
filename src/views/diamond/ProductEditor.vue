@@ -44,7 +44,7 @@ export default {
   data() {
     return { visible: false, saving: false, uploading: false, useDefaultRate: true, categories: [], shapes: [], colorOptions: [], form: { skus: [], pics: [] }, types: { loose: '培育散货', single: '单颗钻石', jewelry: '成品钻饰' },
       jewelryFields: [{ key: 'material', label: '材质/金色' }, { key: 'ring_size', label: '戒圈（适用时）' }, { key: 'chain_length', label: '链长（适用时）' }, { key: 'main_stone', label: '主石信息' }],
-      fields: [{ key: 'shape', label: '形状' }, { key: 'size_mm', label: '尺寸 mm' }, { key: 'unit_weight_ct', label: '单粒重量 ct' }, { key: 'carat', label: '克拉 ct' }, { key: 'color', label: '颜色' }, { key: 'color_intensity', label: '彩钻浓度' }, { key: 'clarity', label: '净度' }, { key: 'growth_type', label: '培育类型', placeholder: 'HPHT 或 CVD' }, { key: 'cut', label: '切工' }, { key: 'polish', label: '抛光' }, { key: 'symmetry', label: '对称' }, { key: 'fluorescence', label: '荧光' }, { key: 'certificate_type', label: '证书类型' }, { key: 'certificate_no', label: '证书号' }] }
+      fields: [{ key: 'shape', label: '形状' }, { key: 'size_mm', label: '尺寸一 mm' }, { key: 'size_mm_2', label: '尺寸二 mm（选填）' }, { key: 'unit_weight_ct', label: '单粒重量 ct' }, { key: 'carat', label: '克拉 ct' }, { key: 'color', label: '颜色' }, { key: 'color_intensity', label: '彩钻浓度' }, { key: 'clarity', label: '净度' }, { key: 'growth_type', label: '培育类型', placeholder: 'HPHT 或 CVD' }, { key: 'cut', label: '切工' }, { key: 'polish', label: '抛光' }, { key: 'symmetry', label: '对称' }, { key: 'fluorescence', label: '荧光' }, { key: 'certificate_type', label: '证书类型' }, { key: 'certificate_no', label: '证书号' }] }
   },
   computed: {
     isColoredLoose() { return this.categories.some(item => item.code === 'loose_color' && this.form.categories && this.form.categories.includes(item.id)) },
