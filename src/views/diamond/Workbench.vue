@@ -6,7 +6,7 @@
       <el-form label-width="160px" class="settings">
         <el-form-item label="默认提成比例 %"><el-input-number v-model="settings.commission_rate" :min="0" :max="100" :precision="2" /></el-form-item>
         <el-form-item label="库存预留分钟数"><el-input-number v-model="settings.reserve_minutes" :min="1" :max="525600" /><p>修改只影响新订单，现有订单保留创建时的截止时间。</p></el-form-item>
-        <el-form-item label="开放分销申请"><el-switch v-model="settings.apply_open" active-value="1" inactive-value="0" /></el-form-item>
+        <el-form-item label="默认配送员"><el-select v-model="settings.default_delivery_distributor_id" filterable><el-option :value="0" label="不设置"/><el-option v-for="person in deliveryCandidates" :key="person.id" :value="person.id" :label="person.nickname+'（'+person.id+'）'"/></el-select><p>可扫码核销没有归属分销员的用户订单。配送员须为有效的分销人员。</p></el-form-item><el-form-item label="开放分销申请"><el-switch v-model="settings.apply_open" active-value="1" inactive-value="0" /></el-form-item>
         <el-form-item v-for="(label,key) in agreementLabels" :key="key" :label="label"><el-input-number v-model="settings[key]" :min="0" :precision="0" /><p>填写文章管理中已发布的文章ID，0表示尚未发布。上线前请完善。</p></el-form-item>
         <el-form-item><el-button v-if="can('DiamondSettingsEdit')" type="primary" :loading="busy" @click="saveSettings">保存配置</el-button></el-form-item>
       </el-form>
@@ -84,7 +84,7 @@ export default {
     async load(page = 1) {
       this.busy = true
       try {
-        if (this.section === 'settings') { const res = await diamondGet('settings'); this.settings = { ...res.data, commission_rate: Number(res.data.commission_rate), reserve_minutes: Number(res.data.reserve_minutes) }; Object.keys(this.agreementLabels).forEach(key => { this.settings[key] = Number(res.data[key] || 0) }); return }
+        if (this.section === 'settings') { const res = await diamondGet('settings'); this.deliveryCandidates = (await diamondGet('settings/delivery-distributors')).data; this.settings = { ...res.data, default_delivery_distributor_id: Number(res.data.default_delivery_distributor_id || 0), commission_rate: Number(res.data.commission_rate), reserve_minutes: Number(res.data.reserve_minutes) }; Object.keys(this.agreementLabels).forEach(key => { this.settings[key] = Number(res.data[key] || 0) }); return }
         this.page = page
         const resource = this.section === 'goods' ? 'products' : this.section === 'distributors' ? this.memberTab : this.section
         const res = await diamondGet(resource, { ...this.params(), page })
