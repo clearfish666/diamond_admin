@@ -4,7 +4,7 @@
       <el-button :loading="downloading">导出模板<i class="el-icon-arrow-down el-icon--right" /></el-button>
       <el-dropdown-menu slot="dropdown">
         <el-dropdown-item command="round">圆形白钻及彩钻</el-dropdown-item>
-        <el-dropdown-item command="fancy">异形钻</el-dropdown-item>
+        <el-dropdown-item command="fancy">异形散钻（尺寸、单粒重量及价格）</el-dropdown-item>
         <el-dropdown-item command="details">规格库存明细（含现有数据）</el-dropdown-item>
       </el-dropdown-menu>
     </el-dropdown>
@@ -47,8 +47,16 @@ export default {
     async download(type) {
       this.downloading = true
       try {
-        if (type === 'details') {
-          const response = await diamondGet('loose-price-templates/details')
+        if (type === 'details' || type === 'fancy') {
+          const response = type === 'details' ? await diamondGet('loose-price-templates/details') : {
+            data: {
+              name: '规格库存明细',
+              rows: [
+                ['分类', '形状', '颜色', '尺寸（mm）', '单粒（ct）', '净度', '价格（元/ct）', '库存（粒）'],
+                ['培育白钻', '祖母绿', '', '2×3', 0.08, 'VVS-VS', 400, '']
+              ]
+            }
+          }
           const XLSX = await import('xlsx')
           const workbook = XLSX.utils.book_new()
           const rows = response.data.rows
@@ -56,7 +64,7 @@ export default {
           const sheet = XLSX.utils.aoa_to_sheet(rows)
           sheet['!cols'] = [18, 18, 12, 16, 16, 14, 18, 16].map(width => ({ wch: width }))
           XLSX.utils.book_append_sheet(workbook, sheet, response.data.name)
-          XLSX.writeFile(workbook, '散钻规格库存明细.xlsx')
+          XLSX.writeFile(workbook, type === 'fancy' ? '异形散钻商品导入模板.xlsx' : '散钻规格库存明细.xlsx')
         } else await downloadLoosePriceTemplate(type)
       } catch (error) { this.$message.error(error.message) } finally { this.downloading = false }
     },
