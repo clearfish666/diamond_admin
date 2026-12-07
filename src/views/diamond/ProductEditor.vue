@@ -11,7 +11,7 @@
       </el-row>
       <el-form-item v-if="form.product_type!=='loose'" label="商品图片"><product-pictures v-model="form.pics" @busy="uploading=$event" /></el-form-item>
       <el-form-item v-if="form.product_type!=='loose'" label="商品介绍"><el-input v-model="form.description" type="textarea" :rows="3" maxlength="20000" /></el-form-item>
-      <el-alert v-if="form.product_type==='loose'" title="散货按单粒ct × 粒数 × 每ct价格计算。可售库存单位为粒；单粒重量请使用供货数据。" type="info" :closable="false" />
+      <el-alert v-if="form.product_type==='loose'" title="散货单价为元/ct，下单按单粒参考ct × 粒数预估，核销前按实称总重量 × 元/ct结算。可售库存单位为粒；单粒重量请使用供货数据。" type="info" :closable="false" />
       <el-alert v-else title="单颗钻石和成品按件计价；库存填写当前可售数量，单颗SKU最多1件。历史订单快照不会随商品编辑变化。" type="info" :closable="false" />
       <loose-editor v-show="form.product_type==='loose'" ref="loose" :shapes="shapes" :colors="colorOptions" :colored="isColoredLoose" />
       <div v-for="(sku,index) in form.product_type==='loose'?[]:form.skus" :key="sku.id || 'new-'+index" class="sku">

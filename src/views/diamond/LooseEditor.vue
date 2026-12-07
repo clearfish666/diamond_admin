@@ -7,7 +7,7 @@
       <el-table-column label="尺寸二 mm（选填）" min-width="145"><template slot-scope="{row}"><el-input v-model="row.size2" placeholder="单尺寸留空" /></template></el-table-column>
       <el-table-column label="原报价范围" min-width="160"><template slot-scope="{row}">{{ row.quoteBasis }}</template></el-table-column>
       <el-table-column label="单粒 ct"><template slot-scope="{row}"><el-input v-model="row.weight" /></template></el-table-column>
-      <el-table-column v-for="grade in grades" :key="grade.key" :label="grade.label+' 单价 / 库存'" min-width="210"><template slot-scope="{row}"><el-input-number v-model="row[grade.key].price" :min="0" :precision="4" /><el-input-number v-model="row[grade.key].stock" :min="0" :precision="0" /><el-switch v-model="row[grade.key].enabled" active-text="可售" /></template></el-table-column>
+      <el-table-column v-for="grade in grades" :key="grade.key" :label="grade.label+' 单价（元/ct）/ 库存（粒）'" min-width="210"><template slot-scope="{row}"><el-input-number v-model="row[grade.key].price" :min="0" :precision="4" /><el-input-number v-model="row[grade.key].stock" :min="0" :precision="0" /><el-switch v-model="row[grade.key].enabled" active-text="可售" /></template></el-table-column>
       <el-table-column label="操作" width="90"><template slot-scope="{row,$index}"><el-button v-if="!row.vvs.id && !row.si.id" type="text" @click="rows.splice($index,1)">移除</el-button></template></el-table-column>
     </el-table>
     <el-button @click="add">增加尺寸</el-button>

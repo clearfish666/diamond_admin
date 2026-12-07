@@ -27,11 +27,11 @@
       </template>
       <template v-if="section==='orders'">
         <div v-if="can('DiamondVerify')" class="filters"><el-input v-model="verificationCode" placeholder="输入客户核销码" /><el-button type="primary" @click="lookup">查询核销订单</el-button><el-button v-if="can('DiamondExport')" @click="makeExport('verifications')">导出核销记录</el-button></div>
-        <el-table :data="rows" border><el-table-column type="expand"><template slot-scope="{row}"><p>提交组号：{{ row.checkout_group_no }} · 预留至 {{ row.reserve_expires_at }}</p><p>联系人：{{ row.contact_name }} · {{ row.contact_phone }}</p><p v-if="row.fulfillment_method==='delivery'">收货地址：{{ row.delivery_address }}</p><p v-for="item in row.items" :key="item.id">{{ item.snapshot.name }} <span v-if="dimensionLabel(item.snapshot.spec)">/ {{ dimensionLabel(item.snapshot.spec) }} mm</span> / {{ item.snapshot.sku_no }} · {{ item.quantity }}{{ item.stock_unit==='grain'?'粒':'件' }} · {{ item.total_weight_ct?item.total_weight_ct+'ct':'' }} · ¥{{ item.subtotal }}</p></template></el-table-column><el-table-column prop="order_no" label="订单号" min-width="210" /><el-table-column prop="contact_name" label="联系人" /><el-table-column prop="distributor_id" label="归属分销商ID" /><el-table-column label="交付方式"><template slot-scope="{row}">{{ row.fulfillment_method==='delivery'?'配送上门':'到店提货' }}</template></el-table-column><el-table-column label="配送人员" min-width="130"><template slot-scope="{row}">{{ row.fulfillment_method==='delivery'?(row.delivery_distributor?row.delivery_distributor.nickname+'（'+row.delivery_distributor_id+'）':'待指派'):'—' }}</template></el-table-column><el-table-column label="类型"><template slot-scope="{row}">{{ types[row.product_type] }}</template></el-table-column><el-table-column prop="order_amount" label="金额" /><el-table-column label="状态"><template slot-scope="{row}">{{ labels[row.status] }}</template></el-table-column><el-table-column label="操作"><template slot-scope="{row}"><el-button v-if="row.status==='pending' && row.fulfillment_method==='delivery' && can('DiamondVerify')" type="text" @click="openDelivery(row)">{{ row.delivery_distributor_id?'改派配送':'指派配送' }}</el-button><el-button v-if="row.status==='pending' && can('DiamondVerify')" type="text" @click="cancel(row)">取消订单</el-button></template></el-table-column></el-table>
+        <el-table :data="rows" border><el-table-column type="expand"><template slot-scope="{row}"><p>提交组号：{{ row.checkout_group_no }} · 预留至 {{ row.reserve_expires_at }}</p><p>联系人：{{ row.contact_name }} · {{ row.contact_phone }}</p><p v-if="row.fulfillment_method==='delivery'">收货地址：{{ row.delivery_address }}</p><p v-for="item in row.items" :key="item.id">{{ item.snapshot.name }} <span v-if="dimensionLabel(item.snapshot.spec)">/ {{ dimensionLabel(item.snapshot.spec) }} mm</span> / {{ item.snapshot.sku_no }} · {{ item.quantity }}{{ item.stock_unit==='grain'?'粒':'件' }} · {{ item.total_weight_ct?(item.actual_weight_ct?'实称 ':'预计 ')+item.total_weight_ct+'ct':'' }} · 单价 ¥{{ item.unit_price }}/{{ item.price_unit }} · 小计 ¥{{ item.subtotal }}</p></template></el-table-column><el-table-column prop="order_no" label="订单号" min-width="210" /><el-table-column prop="contact_name" label="联系人" /><el-table-column prop="distributor_id" label="归属分销商ID" /><el-table-column label="交付方式"><template slot-scope="{row}">{{ row.fulfillment_method==='delivery'?'配送上门':'到店提货' }}</template></el-table-column><el-table-column label="配送人员" min-width="130"><template slot-scope="{row}">{{ row.fulfillment_method==='delivery'?(row.delivery_distributor?row.delivery_distributor.nickname+'（'+row.delivery_distributor_id+'）':'待指派'):'—' }}</template></el-table-column><el-table-column label="类型"><template slot-scope="{row}">{{ types[row.product_type] }}</template></el-table-column><el-table-column label="实际重量（ct）" min-width="140"><template slot-scope="{row}">{{ actualWeight(row) }}</template></el-table-column><el-table-column prop="order_amount" label="当前金额（元）" min-width="120" /><el-table-column label="状态"><template slot-scope="{row}">{{ labels[row.status] }}</template></el-table-column><el-table-column prop="created_at" label="下单时间" min-width="170" /><el-table-column label="操作" min-width="240"><template slot-scope="{row}"><el-button type="primary" plain size="mini" icon="el-icon-document" @click="$refs.orderDetail.open(row)">订单详情</el-button><el-button v-if="row.status==='pending' && row.product_type==='loose' && can('DiamondVerify')" type="text" @click="openWeight(row)">修改实际重量</el-button><el-button v-if="row.status==='pending' && row.fulfillment_method==='delivery' && can('DiamondVerify')" type="text" @click="openDelivery(row)">{{ row.delivery_distributor_id?'改派配送':'指派配送' }}</el-button><el-button v-if="row.status==='pending' && can('DiamondVerify')" type="text" @click="cancel(row)">取消订单</el-button></template></el-table-column></el-table>
       </template>
       <template v-if="section==='distributors'">
         <el-tabs v-model="memberTab" @tab-click="load(1)"><el-tab-pane name="users" label="用户与分销授权" /><el-tab-pane name="applications" label="申请审核" /></el-tabs>
-        <el-table v-if="memberTab==='users'" :data="rows" border><el-table-column prop="id" label="用户ID" /><el-table-column prop="nickname" label="昵称" /><el-table-column prop="code" label="邀请码" /><el-table-column prop="phone" label="账号电话" /><el-table-column label="分销状态"><template slot-scope="{row}">{{ reviewLabels[row.distributor_status] || row.distributor_status }}</template></el-table-column><el-table-column label="核销授权"><template slot-scope="{row}">{{ row.can_verify_diamond?'已授权（本人归属订单）':'未授权' }}</template></el-table-column><el-table-column label="操作"><template slot-scope="{row}"><el-button v-if="can('DiamondDistributorEdit')" type="text" @click="authorize(row)">设置身份/核销权限</el-button></template></el-table-column></el-table>
+        <el-table v-if="memberTab==='users'" :data="rows" border><el-table-column prop="id" label="用户ID" /><el-table-column prop="nickname" label="昵称" /><el-table-column prop="code" label="邀请码" /><el-table-column prop="phone" label="账号电话" /><el-table-column label="分销状态"><template slot-scope="{row}">{{ reviewLabels[row.distributor_status] || row.distributor_status }}</template></el-table-column><el-table-column label="核销授权"><template slot-scope="{row}"><el-tag v-if="row.is_default_verifier" type="success" size="small">默认核销人员</el-tag><span v-else>{{ row.can_verify_diamond?'已授权（本人归属订单）':'未授权' }}</span></template></el-table-column><el-table-column label="操作"><template slot-scope="{row}"><el-button v-if="can('DiamondDistributorEdit')" type="text" @click="authorize(row)">设置身份/核销权限</el-button></template></el-table-column></el-table>
         <el-table v-else :data="rows" border><el-table-column prop="user_id" label="用户ID" /><el-table-column prop="real_name" label="申请人" /><el-table-column prop="reason" label="申请说明" /><el-table-column label="状态"><template slot-scope="{row}">{{ reviewLabels[row.status] }}</template></el-table-column><el-table-column label="操作"><template slot-scope="{row}"><template v-if="row.status==='pending' && can('DiamondDistributorEdit')"><el-button type="text" @click="reviewApplication(row,true)">通过</el-button><el-button type="text" @click="reviewApplication(row,false)">不通过</el-button></template></template></el-table-column></el-table>
       </template>
       <el-table v-if="section==='commissions'" :data="rows" border>
@@ -45,21 +45,23 @@
       </template>
       <el-pagination :current-page="page" :page-size="20" :total="total" layout="prev,pager,next,total" @current-change="load" />
     </template>
+    <order-detail-dialog ref="orderDetail" />
     <product-editor ref="editor" @saved="load(page)" />
-    <el-dialog title="指派配送人员" :visible.sync="deliveryDialog"><p>仅变更配送人员，提成归属保持不变。</p><el-select v-model="deliveryDistributorId" filterable placeholder="选择配送分销人员"><el-option v-for="person in deliveryCandidates" :key="person.id" :value="person.id" :label="person.nickname+'（'+person.id+'）'" :disabled="deliveryOrder && person.id===deliveryOrder.user_id" /></el-select><span slot="footer"><el-button @click="deliveryDialog=false">取消</el-button><el-button type="primary" :loading="busy" :disabled="!deliveryDistributorId" @click="saveDelivery">确认指派</el-button></span></el-dialog><el-dialog title="核对商品与收货人" :visible.sync="verifyDialog" :close-on-click-modal="false"><template v-if="verificationOrder"><p>订单：{{ verificationOrder.order_no }}</p><p>联系人：{{ verificationOrder.contact_name }} · {{ verificationOrder.contact_phone }}</p><p>交付方式：{{ verificationOrder.fulfillment_method==='delivery'?'配送上门':'到店提货' }}</p><p v-if="verificationOrder.fulfillment_method==='delivery'">收货地址：{{ verificationOrder.delivery_address }}</p><p v-for="item in verificationOrder.items" :key="item.id">{{ item.snapshot.name }} <span v-if="dimensionLabel(item.snapshot.spec)">· {{ dimensionLabel(item.snapshot.spec) }} mm</span> ×{{ item.quantity }}</p><p>金额 ¥{{ verificationOrder.order_amount }} · 状态 {{ labels[verificationOrder.status] }}</p><el-checkbox v-model="verifiedCheck">已交付实物并核对收货人</el-checkbox></template><span slot="footer"><el-button @click="verifyDialog=false">返回</el-button><el-button type="primary" :disabled="!verifiedCheck" :loading="busy" @click="verify">确认核销</el-button></span></el-dialog>
-    <el-dialog title="分销与核销授权" :visible.sync="authorizationDialog"><el-form v-if="authorization" label-width="110px"><el-form-item label="用户">{{ authorization.nickname }}（{{ authorization.id }}）</el-form-item><el-form-item label="分销身份"><el-select v-model="authorization.distributor_status"><el-option label="普通用户" value="none" /><el-option label="分销商" value="approved" /><el-option label="已取消资格" value="revoked" /></el-select></el-form-item><el-form-item label="核销权限"><el-switch v-model="authorization.can_verify_diamond" :disabled="authorization.distributor_status!=='approved'" active-text="仅核销本人归属订单" /></el-form-item></el-form><span slot="footer"><el-button type="primary" @click="saveAuthorization">保存</el-button></span></el-dialog>
+    <el-dialog title="指派配送人员" :visible.sync="deliveryDialog"><p>仅变更配送人员，提成归属保持不变。</p><el-select v-model="deliveryDistributorId" filterable placeholder="选择配送分销人员"><el-option v-for="person in deliveryCandidates" :key="person.id" :value="person.id" :label="person.nickname+'（'+person.id+'）'" :disabled="deliveryOrder && person.id===deliveryOrder.user_id" /></el-select><span slot="footer"><el-button @click="deliveryDialog=false">取消</el-button><el-button type="primary" :loading="busy" :disabled="!deliveryDistributorId" @click="saveDelivery">确认指派</el-button></span></el-dialog><el-dialog custom-class="diamond-weight-dialog" width="680px" top="8vh" :title="weightOrderId ? '修改实际重量及重算金额' : '核对商品与收货人'" :visible.sync="verifyDialog" :close-on-click-modal="false"><template v-if="verificationOrder"><p>订单：{{ verificationOrder.order_no }}</p><p>联系人：{{ verificationOrder.contact_name }} · {{ verificationOrder.contact_phone }}</p><p>交付方式：{{ verificationOrder.fulfillment_method==='delivery'?'配送上门':'到店提货' }}</p><p v-if="verificationOrder.fulfillment_method==='delivery'">收货地址：{{ verificationOrder.delivery_address }}</p><div v-for="item in verificationOrder.items" :key="item.id" class="weight-item">{{ item.snapshot.name }} <span v-if="dimensionLabel(item.snapshot.spec)">· {{ dimensionLabel(item.snapshot.spec) }} mm</span> ×{{ item.quantity }}<template v-if="item.product_type==='loose'"><span> · ¥{{ item.unit_price }}/ct · {{ item.actual_weight_ct?'实称':'预计' }} {{ item.total_weight_ct }}ct</span><el-input v-if="verificationOrder.status==='pending'" v-model="item.weightInput" placeholder="输入此商品实际总重量" @input="verifiedCheck=false"><template slot="append">ct</template></el-input><el-button v-if="verificationOrder.status==='pending'" type="primary" size="medium" icon="el-icon-check" :loading="busy" @click="weigh(item)">确认实称并重算</el-button></template></div><p class="weight-total">当前金额 <strong>¥{{ verificationOrder.order_amount }}</strong> · 状态 {{ labels[verificationOrder.status] }}</p><el-checkbox v-if="!weightOrderId" v-model="verifiedCheck">已逐条确认实际重量、按当前金额线下收款并交付</el-checkbox></template><span slot="footer"><el-button @click="verifyDialog=false">返回</el-button><el-button v-if="!weightOrderId" type="primary" :disabled="!verifiedCheck" :loading="busy" @click="verify">确认核销</el-button></span></el-dialog>
+    <el-dialog title="分销身份与核销权限" custom-class="diamond-authorization-dialog" width="600px" top="10vh" :visible.sync="authorizationDialog" :close-on-click-modal="false"><el-form v-if="authorization" label-width="110px"><div class="authorization-profile"><i class="el-icon-user-solid"/><div><strong>{{ authorization.nickname }}</strong><p>用户 ID：{{ authorization.id }} · {{ authorization.phone || '未绑定手机号' }}</p></div></div><el-form-item label="分销身份"><el-select v-model="authorization.distributor_status"><el-option label="普通用户" value="none" /><el-option label="分销商" value="approved" /><el-option label="已取消资格" value="revoked" /></el-select></el-form-item><el-form-item label="核销权限"><el-switch v-model="authorization.can_verify_diamond" :disabled="authorization.distributor_status!=='approved'" active-text="仅核销本人归属订单" /></el-form-item><el-form-item label="默认核销人员"><el-switch v-model="authorization.is_default_verifier" :disabled="authorization.distributor_status!=='approved'" active-text="散客单称重与核销" /></el-form-item><el-alert title="默认核销人员可处理无归属分销商的散客单，到店提货、配送上门均可修改重量和核销。设置后替换原默认核销人员；不改变订单提成归属。" type="info" :closable="false" show-icon /></el-form><span slot="footer"><el-button @click="authorizationDialog=false">取消</el-button><el-button type="primary" :loading="authorizationSaving" @click="saveAuthorization">保存权限设置</el-button></span></el-dialog>
   </div>
 </template>
 
 <script>
 import { dimensionLabel } from '@/utils/diamondDimensions'
+import OrderDetailDialog from './OrderDetailDialog'
 import ProductEditor from './ProductEditor'
 import { diamondGet, diamondPost, diamondPut, downloadDiamondExport } from '@/api/diamond'
 export default {
-  components: { ProductEditor },
+  components: { ProductEditor, OrderDetailDialog },
   computed: { agreementLabels() { return { user_agreement_id: '用户协议文章ID', privacy_agreement_id: '隐私政策文章ID', distribution_agreement_id: '分销说明文章ID' } } },
   props: { section: { type: String, required: true } },
-  data() { return { titles: { goods: '商品管理', orders: '订单与核销', distributors: '分销商管理', commissions: '业绩与提成', settings: '业务配置', exports: '数据导出' }, types: { loose: '培育散货', single: '单颗钻石', jewelry: '成品钻饰' }, labels: { pending: '待核销', verified: '已核销', cancelled: '已取消' }, reviewLabels: { none: '普通用户', pending: '待确认/审核中', approved: '已通过', rejected: '未通过', revoked: '已取消资格' }, settlementLabels: { not_applicable: '未进入结算', pending: '待线下结算', settled: '已登记结算' }, rows: [], categories: [], filters: {}, dates: [], page: 1, total: 0, busy: false, settings: {}, memberTab: 'users', exportType: 'orders', verificationCode: '', verificationOrder: null, verifyDialog: false, verifiedCheck: false, authorizationDialog: false, authorization: null, deliveryDialog: false, deliveryOrder: null, deliveryDistributorId: null, deliveryCandidates: [] } },
+  data() { return { titles: { goods: '商品管理', orders: '订单与核销', distributors: '分销商管理', commissions: '业绩与提成', settings: '业务配置', exports: '数据导出' }, types: { loose: '培育散货', single: '单颗钻石', jewelry: '成品钻饰' }, labels: { pending: '待核销', verified: '已核销', cancelled: '已取消' }, reviewLabels: { none: '普通用户', pending: '待确认/审核中', approved: '已通过', rejected: '未通过', revoked: '已取消资格' }, settlementLabels: { not_applicable: '未进入结算', pending: '待线下结算', settled: '已登记结算' }, rows: [], categories: [], filters: {}, dates: [], page: 1, total: 0, busy: false, settings: {}, memberTab: 'users', exportType: 'orders', verificationCode: '', verificationOrder: null, weightOrderId: null, verifyDialog: false, verifiedCheck: false, authorizationSaving: false, authorizationDialog: false, authorization: null, deliveryDialog: false, deliveryOrder: null, deliveryDistributorId: null, deliveryCandidates: [] } },
   watch: { $route() { this.$nextTick(this.loadRoute) } },
   created() { this.loadRoute() },
   methods: {
@@ -99,10 +101,24 @@ export default {
     async saveDelivery() { if (this.busy || !this.deliveryDistributorId) return; this.busy = true; try { await diamondPost('orders/' + this.deliveryOrder.id + '/delivery', { delivery_distributor_id: this.deliveryDistributorId }); this.deliveryDialog = false; this.$message.success('配送人员已指派'); await this.load(this.page) } finally { this.busy = false } },
     async saveSettings() { this.busy = true; try { await diamondPut('settings', this.settings); this.$message.success('配置已保存') } finally { this.busy = false } },
     async cancel(row) { await this.$confirm('取消此订单并释放对应SKU库存？', '确认取消'); await diamondPost('orders/' + row.id + '/cancel'); this.load(this.page) },
-    async lookup() { this.verificationOrder = (await diamondGet('verification', { code: this.verificationCode.trim() })).data; this.verifiedCheck = false; this.verifyDialog = true },
-    async verify() { this.busy = true; try { await diamondPost('verification', { code: this.verificationCode.trim(), confirmed: true }); this.verifyDialog = false; this.$message.success('核销成功，业绩待平台确认'); this.load(this.page) } finally { this.busy = false } },
-    authorize(row) { this.authorization = { ...row }; if (!['none','approved','revoked'].includes(this.authorization.distributor_status)) this.authorization.distributor_status = 'none'; this.authorizationDialog = true },
-    async saveAuthorization() { await diamondPut('users/' + this.authorization.id + '/distributor', this.authorization); this.authorizationDialog = false; this.load(this.page) },
+    actualWeight(order) {
+      const items = (order.items || []).filter(item => item.product_type === 'loose')
+      if (!items.length) return '—'
+      if (items.some(item => item.actual_weight_ct === null || item.actual_weight_ct === undefined)) return '待称重'
+      const total = items.reduce((sum, item) => sum + Math.round(Number(item.actual_weight_ct) * 1000000), 0)
+      return (total / 1000000).toFixed(6)
+    },
+    openWeight(row) {
+      this.weightOrderId = row.id
+      this.verificationOrder = { ...row, items: row.items.map(item => ({ ...item, weightInput: item.actual_weight_ct || '' })) }
+      this.verifiedCheck = false
+      this.verifyDialog = true
+    },
+    async lookup() { this.weightOrderId = null; this.verificationOrder = (await diamondGet('verification', { code: this.verificationCode.trim() })).data; this.verifiedCheck = false; this.verifyDialog = true },
+    async weigh(item) { this.busy = true; this.verifiedCheck = false; try { const result = await diamondPost(this.weightOrderId ? 'orders/' + this.weightOrderId + '/weights' : 'verification/weights', { code: this.verificationCode.trim(), items: [{ id: item.id, actual_weight_ct: item.weightInput }] }); this.verificationOrder = { ...result.data, items: result.data.items.map(line => ({ ...line, weightInput: line.actual_weight_ct || '' })) }; await this.load(this.page); this.$message.success('实际重量及订单金额已更新') } finally { this.busy = false } },
+    async verify() { this.busy = true; try { await diamondPost('verification', { code: this.verificationCode.trim(), confirmed: true, order_amount: this.verificationOrder.order_amount }); this.verifyDialog = false; this.$message.success('核销成功，业绩待平台确认'); this.load(this.page) } finally { this.busy = false } },
+    authorize(row) { this.authorization = { ...row, is_default_verifier: Boolean(row.is_default_verifier) }; if (!['none','approved','revoked'].includes(this.authorization.distributor_status)) this.authorization.distributor_status = 'none'; this.authorizationDialog = true },
+    async saveAuthorization() { if (this.authorizationSaving) return; this.authorizationSaving = true; try { await diamondPut('users/' + this.authorization.id + '/distributor', { ...this.authorization, is_default_verifier: this.authorization.distributor_status === 'approved' && this.authorization.is_default_verifier }); this.authorizationDialog = false; this.$message.success('权限设置已保存'); await this.load(this.page) } finally { this.authorizationSaving = false } },
     async reviewApplication(row, approved) { let reason = ''; if (!approved) reason = (await this.$prompt('请填写不通过原因', '审核', { inputValidator: value => !!value && value.trim().length > 0 })).value; else await this.$confirm('确认通过分销申请？核销权限需要另行授权。', '审核'); await diamondPost('applications/' + row.id + '/review', { approved, reason }); this.load(this.page) },
     async reviewCommission(row, approved) { let reason = ''; if (!approved) reason = (await this.$prompt('请填写不通过原因', '复核', { inputValidator: value => !!value && value.trim().length > 0 })).value; else await this.$confirm('确认订单事实，并按下单金额和比例快照确认业绩与提成？', '复核'); await diamondPost('commissions/' + row.id + '/review', { approved, reason }); this.load(this.page) },
     async settle(row) { const { value } = await this.$prompt('请填写线下已结算凭证号或备注。此操作不打款。', '登记线下结算', { inputValidator: value => !!value && value.trim().length > 0 }); await diamondPost('commissions/' + row.id + '/settle', { evidence: value }); this.load(this.page) },
@@ -116,3 +132,52 @@ export default {
 
 
 
+
+<style>
+.diamond-weight-dialog.el-dialog {
+  max-width: calc(100vw - 32px);
+  margin-bottom: 8vh;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.diamond-weight-dialog .el-dialog__header {
+  padding: 20px 24px;
+  border-bottom: 1px solid #ebeef5;
+}
+.diamond-weight-dialog .el-dialog__body {
+  height: auto;
+  max-height: 64vh;
+  overflow-y: auto;
+  padding: 16px 24px;
+}
+.diamond-weight-dialog .weight-item {
+  padding: 16px;
+  margin: 16px 0;
+  border: 1px solid #e4e7ed;
+  border-radius: 6px;
+  background: #f8fafc;
+  line-height: 1.8;
+}
+.diamond-weight-dialog .weight-item .el-input { margin: 12px 0; }
+.diamond-weight-dialog .weight-item .el-button { min-width: 180px; }
+.diamond-weight-dialog .weight-total {
+  padding: 12px 0;
+  margin-bottom: 0;
+}
+.diamond-weight-dialog .weight-total strong { font-size: 22px; color: #e6a23c; }
+.diamond-weight-dialog .el-dialog__footer {
+  padding: 16px 24px;
+  border-top: 1px solid #ebeef5;
+}
+</style>
+
+<style>
+.diamond-authorization-dialog.el-dialog { max-width: calc(100vw - 32px); border-radius: 10px; overflow: hidden; }
+.diamond-authorization-dialog .el-dialog__header { padding: 22px 24px; border-bottom: 1px solid #ebeef5; }
+.diamond-authorization-dialog .el-dialog__body { height: auto; max-height: 64vh; padding: 24px; overflow-y: auto; }
+.diamond-authorization-dialog .authorization-profile { display: flex; align-items: center; gap: 16px; padding: 18px; margin-bottom: 24px; background: #f3f7fc; border-radius: 8px; }
+.diamond-authorization-dialog .authorization-profile i { font-size: 30px; color: #409eff; }
+.diamond-authorization-dialog .authorization-profile strong { font-size: 16px; color: #303133; }
+.diamond-authorization-dialog .authorization-profile p { margin: 8px 0 0; color: #909399; }
+.diamond-authorization-dialog .el-dialog__footer { padding: 16px 24px; border-top: 1px solid #ebeef5; }
+</style>
