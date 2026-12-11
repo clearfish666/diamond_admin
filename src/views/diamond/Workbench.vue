@@ -1,5 +1,9 @@
 <template>
-  <div class="app-container diamond-workbench"><el-button v-if="section==='settings'" @click="$router.push('/diamond/quote-images')">编辑今日报价</el-button>
+  <div class="app-container diamond-workbench">
+    <div v-if="section==='settings'" class="quote-entry">
+      <div class="quote-entry-copy"><i class="el-icon-picture-outline" /><div><strong>首页 · 今日报价</strong><p>上传、更新报价图片，保存后展示在小程序首页“今日报价”弹窗。</p></div></div>
+      <el-button type="primary" size="medium" icon="el-icon-upload" @click="$router.push('/diamond/quote-images')">上传 / 编辑今日报价</el-button>
+    </div>
     <h2>{{ titles[section] }}</h2>
     <el-alert title="订单无在线支付；核销后业绩待平台确认，实际提成在线下结算。" type="info" :closable="false" />
     <template v-if="section==='settings'">
@@ -180,4 +184,11 @@ export default {
 .diamond-authorization-dialog .authorization-profile strong { font-size: 16px; color: #303133; }
 .diamond-authorization-dialog .authorization-profile p { margin: 8px 0 0; color: #909399; }
 .diamond-authorization-dialog .el-dialog__footer { padding: 16px 24px; border-top: 1px solid #ebeef5; }
+</style>
+<style scoped>
+.quote-entry { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; padding: 24px; margin-bottom: 28px; border: 1px solid #b3d8ff; border-left: 5px solid #409eff; border-radius: 8px; background: #ecf5ff; }
+.quote-entry-copy { display: flex; align-items: center; gap: 16px; }
+.quote-entry-copy > i { color: #409eff; font-size: 36px; }
+.quote-entry-copy strong { color: #1f4c7a; font-size: 20px; }
+.quote-entry-copy p { margin: 10px 0 0; color: #606266; line-height: 1.6; }
 </style>
